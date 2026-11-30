@@ -1,0 +1,10 @@
+Flask==3.0.0
+gunicorn==21.2.0
+numpy
+matplotlib
+pillow
+requests
+pandas
+# 可選套件 (根據你的 README)
+global-land-mask
+rasterio

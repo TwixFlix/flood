@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>淹水模擬系統</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 40px auto; max-width: 800px; line-height: 1.6; }
+        .btn { padding: 12px 24px; font-size: 16px; background-color: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; margin-top: 10px; }
+        .btn:hover { background-color: #0056b3; }
+        .btn:disabled { background-color: #cccccc; cursor: not-allowed; }
+        #results { margin-top: 30px; padding: 20px; border: 1px solid #ddd; border-radius: 5px; display: none; }
+        .loader { display: none; margin-top: 15px; color: #555; font-weight: bold; }
+        img { max-width: 100%; height: auto; margin-top: 15px; border: 1px solid #eee; }
+        .success { color: green; }
+        .error { color: red; }
+
+        /* 表單排版樣式 */
+        .form-group { margin-bottom: 15px; }
+        label { font-weight: bold; margin-right: 10px; }
+        input[type="date"] { padding: 8px; font-size: 16px; border: 1px solid #ccc; border-radius: 4px; }
+    </style>
+</head>
+<body>
+    <h1>台北地區淹水模擬儀表板</h1>
+
+    <div class="form-group">
+        <label>資料集來源：</label>
+        <code>taipei_lon_data</code>
+    </div>
+
+    <!-- 新增日曆選取器 -->
+    <div class="form-group">
+        <label for="simDate">預測目標日期：</label>
+        <input type="date" id="simDate" required>
+    </div>
+
+    <button id="runBtn" class="btn" onclick="runSimulation()">▶ 開始執行模擬</button>
+    <div id="loader" class="loader">系統計算中，這可能需要幾分鐘的時間，請稍候...</div>
+
+    <div id="results">
+        <h3 id="status-msg"></h3>
+        <img id="result-img" src="" alt="模擬結果圖" style="display: none;">
+    </div>
+
+    <script>
+        // 網頁載入時，自動設定日曆的預設值為「明天」
+        window.onload = function() {
+            const dateInput = document.getElementById('simDate');
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            // 轉換為 YYYY-MM-DD 格式
+            dateInput.value = tomorrow.toISOString().split('T')[0];
+        };
+
+        function runSimulation() {
+            // 抓取日曆選取的值
+            const dateVal = document.getElementById('simDate').value;
+            if (!dateVal) {
+                alert("請先選擇一個預測日期！");
+                return;
+            }
+
+            const btn = document.getElementById('runBtn');
+            const loader = document.getElementById('loader');
+            const resultsDiv = document.getElementById('results');
+            const statusMsg = document.getElementById('status-msg');
+            const resultImg = document.getElementById('result-img');
+
+            btn.disabled = true;
+            loader.style.display = 'block';
+            resultsDiv.style.display = 'none';
+            resultImg.style.display = 'none';
+
+            // 發送包含日期的 JSON 到後端
+            fetch('/run_simulation', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ date: dateVal })
+            })
+            .then(response => response.json())
+            .then(data => {
+                loader.style.display = 'none';
+                btn.disabled = false;
+                resultsDiv.style.display = 'block';
+
+                if(data.status === 'success') {
+                    statusMsg.innerText = data.message;
+                    statusMsg.className = "success";
+                    if(data.image_url) {
+                        resultImg.src = data.image_url + "?t=" + new Date().getTime();
+                        resultImg.style.display = 'block';
+                    }
+                } else {
+                    statusMsg.innerText = "執行失敗: " + data.message;
+                    statusMsg.className = "error";
+                }
+            })
+            .catch(error => {
+                loader.style.display = 'none';
+                btn.disabled = false;
+                resultsDiv.style.display = 'block';
+                statusMsg.innerText = "網路發生錯誤: " + error;
+                statusMsg.className = "error";
+            });
+        }
+    </script>
+</body>
+</html>
