@@ -1,0 +1,5 @@
+﻿name,population,worst_status,warning_from_h,evacuate_from_h,safe_again_h,peak_depth_m,peak_time_h,evacuate_at
+河濱里,3200,EVACUATE,5.08,6.33,21.17,1.34,13.0,T+06:20
+中正里,5400,EVACUATE,5.08,6.33,21.42,1.4,13.08,T+06:20
+台地社區,2100,safe,,,,0.0,,
+下游新村,1800,EVACUATE,5.5,7.33,20.5,1.29,13.25,T+07:20
