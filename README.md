@@ -33,6 +33,31 @@ python flood_sim.py --dem examples/dem.asc --rain examples/rain.csv --towns exam
   --river-mask examples/river_mask.asc --source 0,53 --source 0,54 --catchment-area 150 --edges S --out results
 ```
 
+## Website (web_app.py)
+
+The simulator also runs as a website: a form for terrain, rain and communities, a queue that runs one simulation at a
+time, a live progress bar, then the 3D view, report, maps and downloads in the page. Only Python's standard library is
+needed on top of the simulator's own packages.
+
+```bash
+python web_app.py            # open http://localhost:8000
+python web_app.py --port 8080
+python web_app.py --host 0.0.0.0   # let other computers on your network use it
+```
+
+- **Terrain:** `taipei_lon_data` (if the folder is next to `web_app.py`), an Open-Meteo box (up to 400 km²), or a demo.
+- **Rain:** build a storm, Open-Meteo forecast (1–7 days), a past event (up to 7 days), or hourly values.
+- **Cells:** 100, 200 or 300 m only, so runs stay minutes, not hours.
+- **Runs are saved** in `jobs/<id>/` and the same request is answered from there (forecasts refresh every hour).
+  A restart picks up runs that were still waiting.
+- **Limits** are at the top of `web_app.py` (`MAX_ONLINE_KM2`, `MAX_RAIN_DAYS`, `JOB_TIMEOUT_S` …).
+
+**Putting it online:** any host that runs Python for minutes at a time (Render, Railway, Fly.io, a small cloud VM).
+Upload the whole `flood` folder including `taipei_lon_data/` and `web/`, install `requirements.txt`, and start it with
+`python web_app.py --host 0.0.0.0` (the `PORT` variable is used when the host sets it). There is no login, so anyone
+with the address can start runs; keep the limits, and add a password in front (most hosts offer one) for a public address.
+On hosts with temporary disks, `jobs/` and `openmeteo_cache/` are emptied on each restart.
+
 ## Build a storm by answering questions
 
 Press Run on `flood_sim.py`, pick your elevation, then rain option **4) build a storm**. It asks:

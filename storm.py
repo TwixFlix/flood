@@ -71,7 +71,7 @@ def write_storm(path, kind="typhoon", total=800.0, hours=48.0, start=None, area=
     pad = step / 2
     lats = [round(s - pad + i * step, 4) for i in range(int((n - s + 2 * pad) / step) + 2)]
     lons = [round(wst - pad + j * step, 4) for j in range(int((e - wst + 2 * pad) / step) + 2)]
-    m = (move_from or "none").upper()[0]
+    m = "X" if str(move_from or "none").lower() == "none" else str(move_from).upper()[0]
     nh = len(vals)
     with open(path, "w", newline="") as f:
         w = csv.writer(f)
